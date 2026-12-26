@@ -14,8 +14,10 @@ interface ElementItemProps {
   element: TemplateElement
   isSelected: boolean
   isHovered: boolean
+  isEditing?: boolean
   isHandToolActive?: boolean
   onSelect: () => void
+  onStartEdit?: () => void
   onMouseEnter: () => void
   onMouseLeave: () => void
   onDragStart?: (e: any) => void
@@ -28,8 +30,10 @@ export function ElementItem({
   element,
   isSelected,
   isHovered,
+  isEditing = false,
   isHandToolActive = false,
   onSelect,
+  onStartEdit,
   onMouseEnter,
   onMouseLeave,
   onDragStart,
@@ -130,7 +134,7 @@ export function ElementItem({
     return (
       <>
         {/* Solid Hover Outline matching exact element dimensions & rotation */}
-        {isHovered && !isSelected && (
+        {isHovered && !isSelected && !isEditing && (
           <Rect
             x={element.x - 2}
             y={element.y - 2}
@@ -154,12 +158,12 @@ export function ElementItem({
           fill={element.color || '#000000'}
           align={element.textAlign || 'center'}
           width={element.width}
-          opacity={element.opacity ?? 1}
+          opacity={isEditing ? 0 : (element.opacity ?? 1)}
           rotation={currentRotation}
           letterSpacing={element.letterSpacing || 0}
           lineHeight={element.lineHeight || 1.2}
           textDecoration={element.isUnderline ? 'underline' : ''}
-          draggable={isDraggable}
+          draggable={isDraggable && !isEditing}
           onClick={(e) => {
             e.cancelBubble = true
             onSelect()
@@ -167,6 +171,16 @@ export function ElementItem({
           onTap={(e) => {
             e.cancelBubble = true
             onSelect()
+          }}
+          onDblClick={(e) => {
+            e.cancelBubble = true
+            onSelect()
+            onStartEdit?.()
+          }}
+          onDblTap={(e) => {
+            e.cancelBubble = true
+            onSelect()
+            onStartEdit?.()
           }}
           onMouseEnter={(e) => {
             const container = e.target.getStage()?.container()
@@ -187,7 +201,7 @@ export function ElementItem({
           onDragEnd={onDragEnd}
           onTransformEnd={onTransformEnd}
         />
-        {isSelected && renderTransformer()}
+        {isSelected && !isEditing && renderTransformer()}
       </>
     )
   }

@@ -49,7 +49,63 @@ export function DesignerCanvas({
 }: DesignerCanvasProps) {
   const [bgImageObj, setBgImageObj] = useState<HTMLImageElement | null>(null)
   const [activeGuides, setActiveGuides] = useState<SnapGuide[]>([])
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editingText, setEditingText] = useState('')
   const cardRef = useRef<HTMLDivElement>(null)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const skipBlurCommitRef = useRef(false)
+
+  const editingElement = editingId
+    ? template.elements.find((el) => el.id === editingId && el.type === 'text') || null
+    : null
+
+  const startEditing = useCallback((element: TemplateElement) => {
+    if (element.type !== 'text') return
+    skipBlurCommitRef.current = false
+    setEditingId(element.id)
+    setEditingText(element.content ?? '')
+  }, [])
+
+  const commitEditing = useCallback(() => {
+    if (!editingId) return
+    const target = template.elements.find((el) => el.id === editingId)
+    if (target && target.type === 'text' && editingText !== (target.content ?? '')) {
+      onUpdateElement(target.id, { content: editingText })
+    }
+    setEditingId(null)
+  }, [editingId, editingText, template.elements, onUpdateElement])
+
+  const cancelEditing = useCallback(() => {
+    skipBlurCommitRef.current = true
+    setEditingId(null)
+  }, [])
+
+  // Focus & auto-select when entering inline edit mode
+  useEffect(() => {
+    if (editingId && textareaRef.current) {
+      const ta = textareaRef.current
+      ta.focus()
+      ta.select()
+      ta.style.height = 'auto'
+      ta.style.height = `${ta.scrollHeight}px`
+    }
+  }, [editingId])
+
+  // Keep textarea height synced to multiline content
+  useEffect(() => {
+    if (editingId && textareaRef.current) {
+      const ta = textareaRef.current
+      ta.style.height = 'auto'
+      ta.style.height = `${ta.scrollHeight}px`
+    }
+  }, [editingId, editingText])
+
+  // Exit edit mode if element is removed or another element is selected
+  useEffect(() => {
+    if (editingId && (!editingElement || (selectedId !== null && selectedId !== editingId))) {
+      setEditingId(null)
+    }
+  }, [editingId, editingElement, selectedId])
 
   // Track current zoom in a mutable ref for synchronous event handling
   const currentZoomRef = useRef(settings.zoom)
@@ -400,9 +456,11 @@ export function DesignerCanvas({
                     element={element}
                     isSelected={selectedId === element.id}
                     isHovered={hoveredId === element.id}
+                    isEditing={editingId === element.id}
                     onMouseEnter={() => setHoveredId(element.id)}
                     onMouseLeave={() => setHoveredId(null)}
                     onSelect={() => setSelectedId(element.id)}
+                    onStartEdit={() => startEditing(element)}
                     onDragMove={(e) => handleElementDragMove(element, e)}
                     onDragEnd={(e) => handleElementDragEnd(element, e)}
                     onTransformEnd={(e) => handleElementTransformEnd(element, e)}
@@ -410,6 +468,76 @@ export function DesignerCanvas({
                 ))}
               </Layer>
             </Stage>
+
+            {/* Inline Canvas Text Editor Overlay (double-click any text element) */}
+            {editingElement && (
+              <textarea
+                ref={textareaRef}
+                value={editingText}
+                onChange={(e) => setEditingText(e.target.value)}
+                onBlur={() => {
+                  if (skipBlurCommitRef.current) {
+                    skipBlurCommitRef.current = false
+                    return
+                  }
+                  commitEditing()
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    cancelEditing()
+                  } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    skipBlurCommitRef.current = true
+                    commitEditing()
+                  }
+                }}
+                onMouseDown={(e) => e.stopPropagation()}
+                onClick={(e) => e.stopPropagation()}
+                onDoubleClick={(e) => e.stopPropagation()}
+                rows={1}
+                className="select-text"
+                style={{
+                  position: 'absolute',
+                  left: editingElement.x,
+                  top: editingElement.y,
+                  width: Math.max(40, editingElement.width),
+                  minHeight: Math.max(
+                    (editingElement.fontSize || 20) * (editingElement.lineHeight || 1.2),
+                    24
+                  ),
+                  fontSize: `${editingElement.fontSize || 20}px`,
+                  fontFamily: editingElement.fontFamily || 'Arial',
+                  fontWeight: editingElement.isBold ? 'bold' : 'normal',
+                  fontStyle: editingElement.isItalic ? 'italic' : 'normal',
+                  textDecoration: editingElement.isUnderline ? 'underline' : 'none',
+                  color: editingElement.color || '#000000',
+                  textAlign: editingElement.textAlign || 'center',
+                  lineHeight: String(editingElement.lineHeight || 1.2),
+                  letterSpacing: editingElement.letterSpacing
+                    ? `${editingElement.letterSpacing}px`
+                    : undefined,
+                  opacity: editingElement.opacity ?? 1,
+                  transform: editingElement.rotation
+                    ? `rotate(${editingElement.rotation}deg)`
+                    : undefined,
+                  transformOrigin: 'top left',
+                  background: 'transparent',
+                  border: 'none',
+                  outline: '1.5px solid #0284c7',
+                  borderRadius: '2px',
+                  padding: 0,
+                  margin: 0,
+                  resize: 'none',
+                  overflow: 'hidden',
+                  whiteSpace: 'pre-wrap',
+                  wordBreak: 'break-word',
+                  zIndex: 30,
+                }}
+              />
+            )}
           </div>
         </div>
       </div>
