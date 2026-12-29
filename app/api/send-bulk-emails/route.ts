@@ -10,6 +10,7 @@ import { getCertificateDeliveryEmail, getCertificateDeliveryText } from '@/mail-
 import React from 'react'
 import { pdf } from '@react-pdf/renderer'
 import { CertificatePDF } from '@/components/CertificateTemplate'
+import { registerPdfFontsForCertificate } from '@/lib/pdf-fonts'
 import QRCode from 'qrcode'
 
 // Initialize the Mailtrap Client
@@ -78,6 +79,8 @@ async function generateCertificatePdfBase64(cert: any): Promise<string | null> {
         }
       }
     }
+
+    await registerPdfFontsForCertificate(certClone)
 
     const doc = React.createElement(CertificatePDF, { cert: certClone })
     const stream = await (pdf(doc as any) as any).toBuffer()

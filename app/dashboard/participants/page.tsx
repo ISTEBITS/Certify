@@ -77,6 +77,7 @@ interface Participant {
   email: string
   collegeName?: string
   registrationNumber?: string
+  branch?: string
   eventId: Event
   certificateId?: string
   certificateIssued: boolean
@@ -101,6 +102,7 @@ export default function ParticipantsPage() {
     eventId: '',
     collegeName: '',
     registrationNumber: '',
+    branch: '',
   })
   const [csvFile, setCsvFile] = useState<File | null>(null)
   const [csvPreview, setCsvPreview] = useState<any[]>([])
@@ -138,7 +140,8 @@ export default function ParticipantsPage() {
           p.name.toLowerCase().includes(query) ||
           p.email.toLowerCase().includes(query) ||
           (p.collegeName || '').toLowerCase().includes(query) ||
-          (p.registrationNumber || '').toLowerCase().includes(query)
+          (p.registrationNumber || '').toLowerCase().includes(query) ||
+          (p.branch || '').toLowerCase().includes(query)
       )
     }
 
@@ -191,7 +194,7 @@ export default function ParticipantsPage() {
 
       if (response.ok) {
         setShowAddDialog(false)
-        setNewParticipant({ name: '', email: '', eventId: '', collegeName: '', registrationNumber: '' })
+        setNewParticipant({ name: '', email: '', eventId: '', collegeName: '', registrationNumber: '', branch: '' })
         setAddError(null)
         fetchParticipants()
       } else {
@@ -248,7 +251,7 @@ export default function ParticipantsPage() {
             setCsvFile(null)
             setCsvPreview([])
             setCsvError(null)
-            setNewParticipant({ name: '', email: '', eventId: '', collegeName: '', registrationNumber: '' })
+            setNewParticipant({ name: '', email: '', eventId: '', collegeName: '', registrationNumber: '', branch: '' })
             toast({
               title: 'CSV Import Successful',
               description: `Imported ${results.data.length} participants into the event.`,
@@ -371,7 +374,7 @@ export default function ParticipantsPage() {
   }
 
   const downloadSampleCSV = () => {
-    const csv = 'name,email,collegeName,registrationNumber\nJohn Doe,john@example.com,University of Technology,REG-2026-001\nJane Smith,jane@example.com,State College,REG-2026-002'
+    const csv = 'name,email,collegeName,registrationNumber,branch\nJohn Doe,john@example.com,University of Technology,REG-2026-001,Computer Science\nJane Smith,jane@example.com,State College,REG-2026-002,Electrical Engineering'
     const blob = new Blob([csv], { type: 'text/csv' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -418,7 +421,7 @@ export default function ParticipantsPage() {
               <DialogHeader>
                 <DialogTitle className="text-base font-semibold">Import Participants from CSV</DialogTitle>
                 <DialogDescription className="text-xs text-muted-foreground">
-                  Upload a CSV file containing name, email, collegeName, and registrationNumber.
+                  Upload a CSV file containing name, email, collegeName, registrationNumber, and branch.
                 </DialogDescription>
               </DialogHeader>
 
@@ -473,6 +476,7 @@ export default function ParticipantsPage() {
                             <th className="px-3 py-2 text-left">Email</th>
                             <th className="px-3 py-2 text-left">College</th>
                             <th className="px-3 py-2 text-left">Reg. No.</th>
+                            <th className="px-3 py-2 text-left">Branch</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-border">
@@ -482,6 +486,7 @@ export default function ParticipantsPage() {
                               <td className="px-3 py-1.5">{row.email}</td>
                               <td className="px-3 py-1.5">{row.collegeName || '-'}</td>
                               <td className="px-3 py-1.5">{row.registrationNumber || '-'}</td>
+                              <td className="px-3 py-1.5">{row.branch || '-'}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -620,6 +625,18 @@ export default function ParticipantsPage() {
                     className="h-9 text-xs"
                   />
                 </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="branch" className="text-xs">Branch / Department</Label>
+                  <Input
+                    id="branch"
+                    value={newParticipant.branch}
+                    onChange={(e) =>
+                      setNewParticipant({ ...newParticipant, branch: e.target.value })
+                    }
+                    placeholder="e.g., Computer Science"
+                    className="h-9 text-xs"
+                  />
+                </div>
               </div>
               <DialogFooter>
                 <Button variant="outline" size="sm" onClick={() => setShowAddDialog(false)}>
@@ -694,9 +711,14 @@ export default function ParticipantsPage() {
                       </td>
                       <td className="px-5 py-3.5 hidden md:table-cell">
                         <div className="text-xs">
-                          {participant.collegeName ? (
+                          {participant.collegeName || participant.registrationNumber || participant.branch ? (
                             <>
-                              <p className="text-foreground font-medium">{participant.collegeName}</p>
+                              {participant.collegeName && (
+                                <p className="text-foreground font-medium">{participant.collegeName}</p>
+                              )}
+                              {participant.branch && (
+                                <p className="text-muted-foreground mt-0.5">{participant.branch}</p>
+                              )}
                               {participant.registrationNumber && (
                                 <p className="text-muted-foreground mt-0.5">{participant.registrationNumber}</p>
                               )}

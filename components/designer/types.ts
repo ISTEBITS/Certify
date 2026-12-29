@@ -8,7 +8,7 @@ export interface Event {
 export interface TemplateElement {
   id: string
   type: 'text' | 'qrcode' | 'image'
-  field?: 'name' | 'event' | 'date' | 'certificateId' | 'custom' | 'collegeName' | 'registrationNumber' | 'position' | 'email'
+  field?: 'name' | 'event' | 'date' | 'certificateId' | 'custom' | 'collegeName' | 'registrationNumber' | 'branch' | 'position' | 'email'
   content?: string
   x: number
   y: number
@@ -67,29 +67,8 @@ export const DEFAULT_SETTINGS: DesignerSettings = {
   snapToGrid: false,
 }
 
-export const FONT_FAMILIES = [
-  'Arial',
-  'Georgia',
-  'Times New Roman',
-  'Helvetica',
-  'Courier New',
-  'Verdana',
-  'Trebuchet MS',
-  'Impact',
-  'Playfair Display',
-  'Cinzel',
-  'Montserrat',
-  'Roboto',
-  'Open Sans',
-  'Lato',
-  'Oswald',
-  'Raleway',
-  'Merriweather',
-  'Great Vibes',
-  'Dancing Script',
-  'Alex Brush',
-  'Cinzel Decorative',
-]
+export { FONT_FAMILIES, FONT_CATALOG, FONT_CATEGORIES } from '@/lib/fonts'
+export type { FontCategory, FontDefinition } from '@/lib/fonts'
 
 export const PRESET_COLORS = [
   '#000000',

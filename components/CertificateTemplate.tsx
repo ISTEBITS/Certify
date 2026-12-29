@@ -1,26 +1,6 @@
 // CertificateTemplate.tsx
 import { Document, Page, Text, View, Image } from '@react-pdf/renderer';
-
-// Map CSS font families to PDF-compatible families.
-// PDF supports only a small set of built-in fonts, so we map designer fonts to the closest available fallback.
-const getPdfFontFamily = (fontFamily?: string): string => {
-  if (!fontFamily) return 'Helvetica';
-  const lower = fontFamily.toLowerCase();
-  if (lower.includes('times') || lower.includes('palatino') || lower.includes('garamond')) return 'Times-Roman';
-  if (lower.includes('courier') || lower.includes('mono')) return 'Courier';
-  if (
-    lower.includes('arial') ||
-    lower.includes('helvetica') ||
-    lower.includes('verdana') ||
-    lower.includes('tahoma') ||
-    lower.includes('impact') ||
-    lower.includes('comic') ||
-    lower.includes('trebuchet')
-  ) {
-    return 'Helvetica';
-  }
-  return 'Helvetica';
-};
+import { resolvePdfFontStyle } from '@/lib/pdf-fonts';
 
 export const CertificatePDF = ({ cert }: { cert: any }) => {
   // Guard against null cert or missing config
@@ -58,6 +38,7 @@ export const CertificatePDF = ({ cert }: { cert: any }) => {
     } else if (el.field === 'certificateId') content = certificateId || '';
     else if (el.field === 'collegeName') content = participantId?.collegeName || '';
     else if (el.field === 'registrationNumber') content = participantId?.registrationNumber || '';
+    else if (el.field === 'branch') content = participantId?.branch || '';
     else if (el.field === 'position') content = cert.position || '';
     else if (el.field === 'email') content = participantId?.email || '';
 
@@ -74,30 +55,30 @@ export const CertificatePDF = ({ cert }: { cert: any }) => {
 
   // Get style for a rich text segment
   const getRichTextStyle = (segment: any, baseEl: any) => {
-    const fontFamily = getPdfFontFamily(segment.fontFamily || baseEl.fontFamily);
-    const isBold = segment.isBold !== undefined ? segment.isBold : (baseEl.isBold || baseEl.fontWeight === 'bold');
-    const isItalic = segment.isItalic !== undefined ? segment.isItalic : (baseEl.isItalic || baseEl.fontStyle === 'italic');
+    const isBold = Boolean(segment.isBold !== undefined ? segment.isBold : (baseEl.isBold || baseEl.fontWeight === 'bold'));
+    const isItalic = Boolean(segment.isItalic !== undefined ? segment.isItalic : (baseEl.isItalic || baseEl.fontStyle === 'italic'));
+    const fontProps = resolvePdfFontStyle(segment.fontFamily || baseEl.fontFamily, isBold, isItalic);
 
     return {
       fontSize: segment.fontSize || baseEl.fontSize || 20,
-      fontFamily,
-      fontWeight: isBold ? 'bold' as const : 'normal' as const,
-      fontStyle: isItalic ? 'italic' as const : 'normal' as const,
+      fontFamily: fontProps.fontFamily,
+      fontWeight: fontProps.fontWeight,
+      fontStyle: fontProps.fontStyle,
       color: segment.color || baseEl.color || '#000000',
       textDecoration: (segment.isUnderline || baseEl.isUnderline) ? 'underline' as const : 'none' as const,
     };
   };
 
   const getTextStyle = (el: any) => {
-    const fontFamily = getPdfFontFamily(el.fontFamily);
-    const isBold = el.isBold || el.fontWeight === 'bold';
-    const isItalic = el.isItalic || el.fontStyle === 'italic';
+    const isBold = Boolean(el.isBold || el.fontWeight === 'bold');
+    const isItalic = Boolean(el.isItalic || el.fontStyle === 'italic');
+    const fontProps = resolvePdfFontStyle(el.fontFamily, isBold, isItalic);
 
     return {
       fontSize: el.fontSize || 20,
-      fontFamily,
-      fontWeight: isBold ? 'bold' as const : 'normal' as const,
-      fontStyle: isItalic ? 'italic' as const : 'normal' as const,
+      fontFamily: fontProps.fontFamily,
+      fontWeight: fontProps.fontWeight,
+      fontStyle: fontProps.fontStyle,
       color: el.color || '#000000',
       textAlign: el.textAlign || 'left' as const,
       lineHeight: el.lineHeight || 1.2,
@@ -174,6 +155,7 @@ export const CertificatePDF = ({ cert }: { cert: any }) => {
                     } else if (segment.field === 'certificateId') segText = certificateId || '';
                     else if (segment.field === 'collegeName') segText = participantId?.collegeName || '';
                     else if (segment.field === 'registrationNumber') segText = participantId?.registrationNumber || '';
+                    else if (segment.field === 'branch') segText = participantId?.branch || '';
                     else if (segment.field === 'position') segText = cert.position || '';
                     else if (segment.field === 'email') segText = participantId?.email || '';
 

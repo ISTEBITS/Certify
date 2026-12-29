@@ -25,6 +25,8 @@ import QRCode from 'qrcode'
 import { pdf } from '@react-pdf/renderer'
 import { CertificatePDF } from '@/components/CertificateTemplate'
 import { Navbar } from '@/components/Navbar'
+import { loadGoogleFontsBatch } from '@/lib/fonts'
+import { registerPdfFontsForCertificate } from '@/lib/pdf-fonts'
 
 interface CertificateData {
   valid: boolean
@@ -38,6 +40,7 @@ interface CertificateData {
     location: string
     collegeName?: string
     registrationNumber?: string
+    branch?: string
     position?: string
     certificateType: 'participation' | 'achievement'
     issuedAt: string
@@ -105,6 +108,7 @@ interface FullCertificate {
     name: string
     collegeName?: string
     registrationNumber?: string
+    branch?: string
   }
   eventId: {
     name: string
@@ -121,7 +125,7 @@ interface FullCertificate {
     elements: Array<{
       id: string
       type: 'text' | 'qrcode' | 'image'
-      field?: 'name' | 'event' | 'date' | 'certificateId' | 'custom' | 'collegeName' | 'registrationNumber' | 'position' | 'email'
+      field?: 'name' | 'event' | 'date' | 'certificateId' | 'custom' | 'collegeName' | 'registrationNumber' | 'branch' | 'position' | 'email'
       content?: string
       x: number
       y: number
@@ -212,6 +216,7 @@ export default function VerifyPage() {
       }
 
       await prepareCertificateForPdf(fullCertificate)
+      await registerPdfFontsForCertificate(fullCertificate)
 
       const blob = await pdf(<CertificatePDF cert={fullCertificate} />).toBlob()
 
@@ -348,6 +353,12 @@ export default function VerifyPage() {
                     <p className="text-sm text-gray-700">{cert.registrationNumber}</p>
                   </div>
                 )}
+                {cert.branch && (
+                  <div>
+                    <p className="text-xs text-gray-500 uppercase tracking-wide">Branch</p>
+                    <p className="text-sm text-gray-700">{cert.branch}</p>
+                  </div>
+                )}
               </CardContent>
             </Card>
 
@@ -470,6 +481,24 @@ function ResponsiveCertificatePreview({ fullCertificate }: { fullCertificate: an
   const tplWidth = templateConfig?.width ?? 842
   const tplHeight = templateConfig?.height ?? 595
 
+  // Preload Google Fonts used in the certificate template for accurate preview rendering
+  useEffect(() => {
+    const families: Array<string | undefined> = []
+    if (Array.isArray(templateConfig?.elements)) {
+      for (const el of templateConfig.elements) {
+        if (el.fontFamily) families.push(el.fontFamily)
+        if (Array.isArray(el.richTextSegments)) {
+          for (const seg of el.richTextSegments) {
+            if (seg.fontFamily) families.push(seg.fontFamily)
+          }
+        }
+      }
+    }
+    if (families.length > 0) {
+      void loadGoogleFontsBatch(families)
+    }
+  }, [templateConfig?.elements])
+
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
@@ -543,6 +572,7 @@ function ResponsiveCertificatePreview({ fullCertificate }: { fullCertificate: an
                 eventDate={fullCertificate.eventId?.date}
                 collegeName={fullCertificate.participantId?.collegeName}
                 registrationNumber={fullCertificate.participantId?.registrationNumber}
+                branch={fullCertificate.participantId?.branch}
                 position={fullCertificate.position}
               />
             ))
@@ -573,6 +603,7 @@ function CertificateElement({
   eventDate,
   collegeName,
   registrationNumber,
+  branch,
   position,
 }: {
   element: any
@@ -582,6 +613,7 @@ function CertificateElement({
   eventDate: string
   collegeName?: string
   registrationNumber?: string
+  branch?: string
   position?: string
 }) {
   const qrRef = useRef<HTMLCanvasElement>(null)
@@ -614,6 +646,7 @@ function CertificateElement({
     if (element.field === 'certificateId') return certificateId
     if (element.field === 'collegeName') return collegeName || ''
     if (element.field === 'registrationNumber') return registrationNumber || ''
+    if (element.field === 'branch') return branch || ''
     if (element.field === 'position') return position || ''
     return element.content || ''
   }
@@ -685,6 +718,7 @@ function CertificateElement({
             else if (segment.field === 'certificateId') segText = certificateId
             else if (segment.field === 'collegeName') segText = collegeName || ''
             else if (segment.field === 'registrationNumber') segText = registrationNumber || ''
+            else if (segment.field === 'branch') segText = branch || ''
             else if (segment.field === 'position') segText = position || ''
 
             if (segment.textTransform === 'uppercase') segText = segText.toUpperCase()

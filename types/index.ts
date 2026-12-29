@@ -31,6 +31,7 @@ export interface Participant {
   eventId: string
   collegeName?: string
   registrationNumber?: string
+  branch?: string
   certificateId?: string
   certificateIssued: boolean
   certificateIssuedAt?: Date
@@ -65,7 +66,7 @@ export interface TemplateConfig {
 export interface TemplateElement {
   id: string
   type: 'text' | 'qrcode' | 'image'
-  field?: 'name' | 'event' | 'date' | 'certificateId' | 'custom' | 'collegeName' | 'registrationNumber' | 'position' | 'email'
+  field?: 'name' | 'event' | 'date' | 'certificateId' | 'custom' | 'collegeName' | 'registrationNumber' | 'branch' | 'position' | 'email'
   content?: string
   x: number
   y: number
@@ -131,6 +132,7 @@ export interface VerificationResult {
     location: string
     collegeName?: string
     registrationNumber?: string
+    branch?: string
     position?: string
     certificateType: 'participation' | 'achievement'
     issuedAt: string

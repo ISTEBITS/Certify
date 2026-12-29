@@ -28,6 +28,7 @@ import {
 import QRCode from 'qrcode'
 import { pdf } from '@react-pdf/renderer'
 import { CertificatePDF } from '@/components/CertificateTemplate'
+import { registerPdfFontsForCertificate } from '@/lib/pdf-fonts'
 import EmailConsoleLog, { ConsoleLog, EmailResult } from '@/components/EmailConsoleLog'
 import { useToast } from '@/components/ui/use-toast'
 
@@ -45,6 +46,7 @@ interface ParticipantInfo {
   email: string
   collegeName?: string
   registrationNumber?: string
+  branch?: string
   emailSent?: boolean
   emailSentAt?: string
 }
@@ -205,6 +207,7 @@ export default function CertificatesPage() {
       }
 
       await prepareCertificateForPdf(fullCert)
+      await registerPdfFontsForCertificate(fullCert)
       const blob = await pdf(<CertificatePDF cert={fullCert} />).toBlob()
 
       const reader = new FileReader()
@@ -269,6 +272,7 @@ export default function CertificatesPage() {
       }
 
       await prepareCertificateForPdf(fullCert)
+      await registerPdfFontsForCertificate(fullCert)
       const blob = await pdf(<CertificatePDF cert={fullCert} />).toBlob()
       
       const url = URL.createObjectURL(blob)

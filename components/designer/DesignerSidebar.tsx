@@ -25,6 +25,7 @@ import {
   Mail,
   Sliders,
   Palette,
+  BookOpen,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -414,6 +415,15 @@ export function DesignerSidebar({
                         >
                           <Building2 className="h-3.5 w-3.5 text-primary" />
                           <span>College / Institute Name</span>
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="w-full justify-start gap-2 h-8 text-xs"
+                          onClick={() => onAddText('branch', 'Branch / Department', 14)}
+                        >
+                          <BookOpen className="h-3.5 w-3.5 text-primary" />
+                          <span>Branch / Department</span>
                         </Button>
                         <Button
                           variant="outline"

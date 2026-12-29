@@ -31,7 +31,7 @@ export async function GET(
 
     // Find certificate
     const certificate: any = await Certificate.findOne({ certificateId: id })
-      .populate('participantId', 'name collegeName registrationNumber')
+      .populate('participantId', 'name collegeName registrationNumber branch')
       .populate(
         'eventId',
         'name date organizationName organizationCode location participationTemplate achievementTemplate'
@@ -75,6 +75,7 @@ export async function GET(
         location: certificate.eventId?.location,
         collegeName: certificate.participantId?.collegeName,
         registrationNumber: certificate.participantId?.registrationNumber,
+        branch: certificate.participantId?.branch,
         position: certificate.position,
         certificateType: certificate.certificateType || 'participation',
         issuedAt: certificate.issuedAt,

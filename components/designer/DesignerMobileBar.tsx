@@ -39,6 +39,7 @@ import {
   ArrowRight,
   RotateCw,
   RotateCcw,
+  BookOpen,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -54,9 +55,15 @@ import {
 import {
   TemplateElement,
   TemplateConfig,
-  FONT_FAMILIES,
   PRESET_COLORS,
 } from './types'
+import {
+  FONT_CATALOG,
+  FONT_CATEGORIES,
+  FontCategory,
+  loadGoogleFont,
+  loadFontPreviews,
+} from '@/lib/fonts'
 import { MobilePositionSheet } from './MobilePositionSheet'
 import { MobileLayersSheet } from './MobileLayersSheet'
 import { MobileAssetSheet } from './MobileAssetSheet'
@@ -142,6 +149,8 @@ export function DesignerMobileBar({
   // Staging state for Font & Color & Style edits applied on Check click
   const [pendingColor, setPendingColor] = useState<string>('')
   const [pendingFont, setPendingFont] = useState<string>('')
+  const [fontSearch, setFontSearch] = useState<string>('')
+  const [fontCategory, setFontCategory] = useState<FontCategory | 'all'>('all')
   const [pendingFontSize, setPendingFontSize] = useState<number>(20)
   const [pendingBold, setPendingBold] = useState<boolean>(false)
   const [pendingItalic, setPendingItalic] = useState<boolean>(false)
@@ -169,6 +178,9 @@ export function DesignerMobileBar({
   const openFontSheet = () => {
     if (selectedElement) {
       setPendingFont(selectedElement.fontFamily || 'Arial')
+      setFontSearch('')
+      setFontCategory('all')
+      loadFontPreviews(FONT_CATALOG.map((f) => f.name))
       setFontSheetOpen(true)
     }
   }
@@ -581,7 +593,7 @@ export function DesignerMobileBar({
       {/* 6. Font Typography Sheet with Checkmark Confirmation */}
       {selectedElement && selectedElement.type === 'text' && (
         <MobileDrawer open={fontSheetOpen} onClose={() => setFontSheetOpen(false)}>
-          <div className="p-3.5 border-b border-border/40 shrink-0">
+          <div className="p-3.5 border-b border-border/40 shrink-0 space-y-2.5">
             <div className="w-10 h-1 rounded-full bg-muted-foreground/30 mx-auto mb-1.5" />
             <div className="flex items-center justify-between">
               <div className="w-8" />
@@ -595,26 +607,65 @@ export function DesignerMobileBar({
                 <Check className="h-4.5 w-4.5" />
               </button>
             </div>
+            <Input
+              type="text"
+              value={fontSearch}
+              onChange={(e) => setFontSearch(e.target.value)}
+              placeholder={`Search ${FONT_CATALOG.length} fonts...`}
+              className="h-8 text-xs bg-background select-text"
+            />
+            <div className="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+              {FONT_CATEGORIES.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setFontCategory(cat.id)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium shrink-0 transition-colors ${
+                    fontCategory === cat.id
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted text-muted-foreground'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="overflow-y-auto p-3.5 space-y-1.5 max-h-[50vh] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-            {FONT_FAMILIES.map((font) => {
-              const isSelected = (pendingFont || selectedElement.fontFamily) === font
+            {FONT_CATALOG.filter((font) => {
+              if (fontCategory !== 'all' && font.category !== fontCategory) return false
+              const q = fontSearch.trim().toLowerCase()
+              if (q && !font.name.toLowerCase().includes(q)) return false
+              return true
+            }).map((font) => {
+              const isSelected = (pendingFont || selectedElement.fontFamily) === font.name
               return (
                 <button
-                  key={font}
+                  key={font.name}
                   type="button"
                   onClick={() => {
-                    setPendingFont(font)
-                    onUpdateElement(selectedElement.id, { fontFamily: font })
+                    setPendingFont(font.name)
+                    void loadGoogleFont(font.name)
+                    onUpdateElement(selectedElement.id, { fontFamily: font.name })
                   }}
                   className={`w-full flex items-center justify-between p-2.5 rounded-sm border text-left transition ${isSelected
                       ? 'border-2 border-primary bg-primary/10 text-primary font-semibold'
                       : 'border-border bg-background hover:bg-muted text-foreground'
                     }`}
-                  style={{ fontFamily: font }}
+                  style={{ fontFamily: `"${font.name}", ${font.category === 'system' ? 'sans-serif' : font.category}` }}
                 >
-                  <span className="text-xs">{font}</span>
-                  {isSelected && <Check className="h-4 w-4 text-primary shrink-0" />}
+                  <span className="text-sm">{font.name}</span>
+                  {isSelected ? (
+                    <Check className="h-4 w-4 text-primary shrink-0" />
+                  ) : (
+                    <span className="text-[10px] text-muted-foreground font-sans capitalize">
+                      {font.category === 'sans-serif'
+                        ? 'Sans'
+                        : font.category === 'monospace'
+                        ? 'Mono'
+                        : font.category}
+                    </span>
+                  )}
                 </button>
               )
             })}
@@ -836,6 +887,20 @@ export function DesignerMobileBar({
                 type="button"
                 className="w-full flex items-center gap-2.5 py-2 px-3 text-xs bg-background hover:bg-primary/5 border border-border hover:border-primary/40 rounded-sm text-left transition"
                 onClick={() => {
+                  onAddText('branch', 'Branch / Department', 14)
+                  setAddElementsModalOpen(false)
+                }}
+              >
+                <BookOpen className="h-4 w-4 text-primary shrink-0" />
+                <div className="flex flex-col">
+                  <span className="font-semibold leading-none text-foreground py-2">Branch / Department</span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                className="w-full flex items-center gap-2.5 py-2 px-3 text-xs bg-background hover:bg-primary/5 border border-border hover:border-primary/40 rounded-sm text-left transition"
+                onClick={() => {
                   onAddText('event', 'Event Name', 20)
                   setAddElementsModalOpen(false)
                 }}
@@ -987,6 +1052,7 @@ export function DesignerMobileBar({
                   <SelectItem value="name" className="text-xs font-semibold">Participant Name</SelectItem>
                   <SelectItem value="registrationNumber" className="text-xs">Registration / Roll No</SelectItem>
                   <SelectItem value="collegeName" className="text-xs">College / University Name</SelectItem>
+                  <SelectItem value="branch" className="text-xs">Branch / Department</SelectItem>
                   <SelectItem value="event" className="text-xs">Event Name</SelectItem>
                   <SelectItem value="position" className="text-xs">Position / Award</SelectItem>
                   <SelectItem value="date" className="text-xs">Issue Date</SelectItem>
