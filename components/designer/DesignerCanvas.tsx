@@ -19,6 +19,7 @@ import {
   SnapGuide,
 } from './types'
 import { ElementItem } from './ElementItem'
+import { loadGoogleFontsBatch } from '@/lib/fonts'
 
 interface DesignerCanvasProps {
   template: TemplateConfig
@@ -112,6 +113,18 @@ export function DesignerCanvas({
   useEffect(() => {
     currentZoomRef.current = settings.zoom
   }, [settings.zoom])
+
+  // Preload all Google Fonts used across the current template
+  useEffect(() => {
+    const families = template.elements
+      .filter((el) => el.type === 'text' && el.fontFamily)
+      .map((el) => el.fontFamily)
+    if (families.length > 0) {
+      loadGoogleFontsBatch(families).then(() => {
+        stageRef.current?.batchDraw()
+      })
+    }
+  }, [template.elements, stageRef])
 
   // Load Background Image
   useEffect(() => {

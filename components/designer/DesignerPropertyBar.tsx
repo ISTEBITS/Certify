@@ -38,9 +38,9 @@ import {
   TemplateElement,
   TemplateConfig,
   DesignerSettings,
-  FONT_FAMILIES,
 } from './types'
 import { SidebarTab } from './DesignerSidebar'
+import { FontPicker } from './FontPicker'
 
 interface DesignerPropertyBarProps {
   selectedElement: TemplateElement | null
@@ -101,6 +101,7 @@ export function DesignerPropertyBar({
                     <SelectItem value="name" className="text-xs font-semibold">Participant Name</SelectItem>
                     <SelectItem value="registrationNumber" className="text-xs">Registration No</SelectItem>
                     <SelectItem value="collegeName" className="text-xs">College Name</SelectItem>
+                    <SelectItem value="branch" className="text-xs">Branch</SelectItem>
                     <SelectItem value="event" className="text-xs">Event Name</SelectItem>
                     <SelectItem value="position" className="text-xs">Position / Rank</SelectItem>
                     <SelectItem value="date" className="text-xs">Issue Date</SelectItem>
@@ -114,23 +115,12 @@ export function DesignerPropertyBar({
             {/* 1. TEXT PROPERTIES */}
             {selectedElement.type === 'text' && (
               <>
-                {/* Font Family */}
-                <div className="w-28 sm:w-36 shrink-0">
-                  <Select
+                {/* Font Family (Searchable Figma-style picker) */}
+                <div className="w-32 sm:w-40 shrink-0">
+                  <FontPicker
                     value={selectedElement.fontFamily || 'Arial'}
-                    onValueChange={(fontFamily) => onUpdateElement(selectedElement.id, { fontFamily })}
-                  >
-                    <SelectTrigger className="h-7 text-xs">
-                      <SelectValue placeholder="Font" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {FONT_FAMILIES.map((font) => (
-                        <SelectItem key={font} value={font} className="text-xs" style={{ fontFamily: font }}>
-                          {font}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    onChange={(fontFamily) => onUpdateElement(selectedElement.id, { fontFamily })}
+                  />
                 </div>
 
                 {/* Font Size Stepper */}

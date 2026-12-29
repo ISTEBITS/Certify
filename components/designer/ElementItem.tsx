@@ -9,6 +9,7 @@ import {
   Group,
 } from 'react-konva'
 import { TemplateElement } from './types'
+import { loadGoogleFont } from '@/lib/fonts'
 
 interface ElementItemProps {
   element: TemplateElement
@@ -58,6 +59,23 @@ export function ElementItem({
       img.onload = () => setImageObj(img)
     }
   }, [element.type, element.src])
+
+  // Load Google Font when a text element uses a non-system font and redraw Konva layer
+  useEffect(() => {
+    if (element.type !== 'text' || !element.fontFamily) return
+    let cancelled = false
+    loadGoogleFont(element.fontFamily).then(() => {
+      if (cancelled || !shapeRef.current) return
+      const measured = shapeRef.current.height()
+      if (measured && measured > 0) setTextExactHeight(Math.round(measured))
+      shapeRef.current.getLayer()?.batchDraw()
+      trRef.current?.forceUpdate()
+      trRef.current?.getLayer()?.batchDraw()
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [element.type, element.fontFamily])
 
   // Measure dynamic text height from Konva node
   useEffect(() => {
