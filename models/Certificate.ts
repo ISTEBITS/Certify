@@ -79,7 +79,7 @@ const CertificateSchema = new Schema<ICertificate>(
       elements: [{
         id: String,
         type: { type: String, enum: ['text', 'qrcode', 'image'], required: true },
-        field: { type: String, enum: ['name', 'event', 'date', 'certificateId', 'custom', 'collegeName', 'registrationNumber', 'position', 'email'] },
+        field: { type: String, enum: ['name', 'event', 'date', 'certificateId', 'custom', 'collegeName', 'registrationNumber', 'branch', 'position', 'email'] },
         content: String,
         x: { type: Number, required: true },
         y: { type: Number, required: true },

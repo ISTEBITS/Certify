@@ -28,7 +28,7 @@ export async function GET(
     await connectDB()
 
     const certificate: any = await Certificate.findOne({ certificateId })
-      .populate('participantId', 'name collegeName registrationNumber')
+      .populate('participantId', 'name collegeName registrationNumber branch')
       .populate(
         'eventId',
         'name organizationCode date slug description location participationTemplate achievementTemplate'

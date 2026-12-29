@@ -6,6 +6,7 @@ export interface IParticipant extends Document {
   eventId: mongoose.Types.ObjectId
   collegeName?: string
   registrationNumber?: string
+  branch?: string
   certificateId?: string
   certificateIssued: boolean
   certificateIssuedAt?: Date
@@ -38,6 +39,10 @@ const ParticipantSchema = new Schema<IParticipant>(
       trim: true,
     },
     registrationNumber: {
+      type: String,
+      trim: true,
+    },
+    branch: {
       type: String,
       trim: true,
     },

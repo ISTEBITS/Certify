@@ -26,7 +26,7 @@ export async function GET(
     await connectDB()
 
     const certificate = await Certificate.findById(id)
-      .populate('participantId', 'name collegeName registrationNumber')
+      .populate('participantId', 'name collegeName registrationNumber branch')
       .populate('eventId', 'name organizationCode date slug')
       .select('-__v')
       .lean()
@@ -77,7 +77,7 @@ export async function PATCH(
       { $set: { templateConfig } },
       { new: true, runValidators: true }
     )
-      .populate('participantId', 'name email collegeName registrationNumber')
+      .populate('participantId', 'name email collegeName registrationNumber branch')
       .populate('eventId', 'name organizationCode date slug description location')
       .select('-__v')
       .lean()

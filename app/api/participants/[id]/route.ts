@@ -64,7 +64,7 @@ export async function PUT(
     }
 
     const body = await request.json()
-    const { name, email, collegeName, registrationNumber } = body
+    const { name, email, collegeName, registrationNumber, branch } = body
 
     await connectDB()
 
@@ -73,6 +73,7 @@ export async function PUT(
     if (email) updateData.email = email
     if (collegeName !== undefined) updateData.collegeName = collegeName
     if (registrationNumber !== undefined) updateData.registrationNumber = registrationNumber
+    if (branch !== undefined) updateData.branch = branch
 
     const participant = await Participant.findByIdAndUpdate(
       id,

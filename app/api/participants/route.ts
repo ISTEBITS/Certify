@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { name, email, eventId, collegeName, registrationNumber } = body
+    const { name, email, eventId, collegeName, registrationNumber, branch } = body
 
     if (!name || !email || !eventId) {
       return NextResponse.json(
@@ -93,6 +93,7 @@ export async function POST(request: NextRequest) {
       eventId,
       collegeName,
       registrationNumber,
+      branch,
       certificateIssued: false,
     })
 
@@ -155,7 +156,7 @@ export async function PATCH(request: NextRequest) {
 
     for (const participantData of participants) {
       try {
-        const { name, email, collegeName, registrationNumber } = participantData
+        const { name, email, collegeName, registrationNumber, branch } = participantData
 
         if (!name || !email) {
           results.skipped++
@@ -175,6 +176,7 @@ export async function PATCH(request: NextRequest) {
           eventId,
           collegeName,
           registrationNumber,
+          branch,
           certificateIssued: false,
         })
 

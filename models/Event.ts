@@ -17,7 +17,7 @@ export interface IEvent extends Document {
     elements: Array<{
       id: string
       type: 'text' | 'qrcode' | 'image'
-      field?: 'name' | 'event' | 'date' | 'certificateId' | 'custom' | 'collegeName' | 'registrationNumber' | 'position' | 'email'
+      field?: 'name' | 'event' | 'date' | 'certificateId' | 'custom' | 'collegeName' | 'registrationNumber' | 'branch' | 'position' | 'email'
       content?: string
       x: number
       y: number
@@ -59,7 +59,7 @@ export interface IEvent extends Document {
     elements: Array<{
       id: string
       type: 'text' | 'qrcode' | 'image'
-      field?: 'name' | 'event' | 'date' | 'certificateId' | 'custom' | 'collegeName' | 'registrationNumber' | 'position' | 'email'
+      field?: 'name' | 'event' | 'date' | 'certificateId' | 'custom' | 'collegeName' | 'registrationNumber' | 'branch' | 'position' | 'email'
       content?: string
       x: number
       y: number
@@ -101,7 +101,7 @@ export interface IEvent extends Document {
 const TemplateElementSchema = {
   id: String,
   type: { type: String, enum: ['text', 'qrcode', 'image'] },
-  field: { type: String, enum: ['name', 'event', 'date', 'certificateId', 'custom', 'collegeName', 'registrationNumber', 'position', 'email'] },
+  field: { type: String, enum: ['name', 'event', 'date', 'certificateId', 'custom', 'collegeName', 'registrationNumber', 'branch', 'position', 'email'] },
   content: String,
   x: { type: Number, default: 0 },
   y: { type: Number, default: 0 },
